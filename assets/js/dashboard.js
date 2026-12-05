@@ -1,18 +1,17 @@
+const HOME_PAGE = "../index.html";
+
 document.addEventListener("DOMContentLoaded", function () {
 
-    let user = null;
+    // Dashboard is only for signed-in users (auth.js must be loaded in the <head>
+    // of dashboard.html with the data-protect attribute)
+    const auth = window.CodeMateAuth;
 
-    try {
-        user = JSON.parse(localStorage.getItem("codemateUser"));
-    } catch (error) {
-        user = null;
-    }
-
-    // Not signed in: back to login
-    if (!user) {
+    if (!auth || !auth.isSignedIn()) {
         window.location.replace("login.html");
         return;
     }
+
+    const user = JSON.parse(localStorage.getItem("codemateUser"));
 
     const fullName = user.name || "Student";
     const firstName = fullName.split(" ")[0];
@@ -22,8 +21,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function logout(event) {
         event.preventDefault();
-        localStorage.removeItem("codemateUser");
-        window.location.href = "login.html";
+        auth.signOut();
+        window.location.href = HOME_PAGE;
     }
 
     on("logoutBtn", "click", logout);
@@ -79,5 +78,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // Show saved progress numbers
     updateProgress();
 });
