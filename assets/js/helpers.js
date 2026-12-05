@@ -12,3 +12,4 @@ function on(id, eventName, handler) {
 function setText(id, text) {
     const el = getElement(id);
     if (el) el.textContent = text;
+}
