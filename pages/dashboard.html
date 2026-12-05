@@ -234,9 +234,9 @@
           placeholder='print("Hello, World!")'></textarea>
 
         <div class="mt-3 d-flex gap-2 flex-wrap">
-          <button id="checkCodeBtn" class="btn btn-brand">Check My Code ✓</button>
-          <button id="hintBtn" class="btn btn-outline-secondary">💡 Show Hint</button>
-          <button id="resetCodeBtn" class="btn btn-light">Reset</button>
+          <button id="checkCodeBtn" type="button" class="btn btn-brand">Check My Code ✓</button>
+          <button id="hintBtn" type="button" class="btn btn-outline-secondary">💡 Show Hint</button>
+          <button id="resetCodeBtn" type="button" class="btn btn-light">Reset</button>
         </div>
 
         <div id="hint" class="feedback-box d-none mt-3"></div>
@@ -357,7 +357,7 @@
   })();
 </script>
 
-<!-- LESSON POP-UP FIX (keep this LAST, after all other scripts) -->
+<!-- LESSON POP-UP FIX -->
 <script>
 (function () {
   var FALLBACK = [
@@ -514,6 +514,138 @@
 
   window.openLesson = openLesson;
   console.log("Lesson pop-up fix ready");
+})();
+</script>
+
+<!-- PRACTICE FIX (keep this LAST, after all other scripts) -->
+<script>
+(function () {
+  var localSaved = { completed: [], xp: 0, streak: 0, practiceCompleted: false };
+
+  function byId(id) { return document.getElementById(id); }
+
+  function getSaved() {
+    return (typeof saved !== "undefined" && saved) ? saved : localSaved;
+  }
+
+  function showBox(box, type, message) {
+    box.classList.remove("d-none", "success", "error");
+    box.classList.add(type);
+    box.style.display = "block";
+    box.style.padding = "12px 16px";
+    box.style.borderRadius = "10px";
+    box.style.fontWeight = "600";
+
+    if (type === "success") {
+      box.style.background = "#d1e7dd";
+      box.style.color = "#0f5132";
+      box.style.border = "1px solid #badbcc";
+    } else {
+      box.style.background = "#f8d7da";
+      box.style.color = "#842029";
+      box.style.border = "1px solid #f5c2c7";
+    }
+    box.textContent = message;
+  }
+
+  function checkCode() {
+    var editor = byId("codeEditor");
+    var result = byId("codeResult");
+    if (!editor || !result) {
+      console.error("Practice: #codeEditor or #codeResult not found");
+      return;
+    }
+
+    var code = editor.value.trim();
+
+    // print("Hello, World!") or print('Hello, World!'), spaces around brackets allowed.
+    // Python is case-sensitive, so no "i" flag.
+    var correct = /^print\s*\(\s*(["'])Hello, World!\1\s*\)$/.test(code);
+
+    if (correct) {
+      var s = getSaved();
+      var message = "Excellent! Your code is correct.";
+
+      if (!s.practiceCompleted) {
+        s.practiceCompleted = true;
+        s.xp = (s.xp || 0) + 10;
+        message += " You earned 10 XP!";
+
+        try { if (typeof saveProgress === "function") saveProgress(); }
+        catch (e) { console.error("saveProgress failed:", e); }
+        try { if (typeof updateProgress === "function") updateProgress(); }
+        catch (e) { console.error("updateProgress failed:", e); }
+      } else {
+        message += " (XP already earned for this challenge.)";
+      }
+
+      showBox(result, "success", message);
+    } else {
+      showBox(result, "error",
+        'Not quite yet! Try print("Hello, World!") and check your spelling, capital letters and quotation marks.');
+    }
+  }
+
+  function showHint() {
+    var hint = byId("hint");
+    if (!hint) return;
+    hint.textContent = 'Hint: Use the Python print() function. Example: print("Hello, World!")';
+    hint.classList.remove("d-none");
+    hint.style.display = "block";
+    hint.style.padding = "12px 16px";
+    hint.style.borderRadius = "10px";
+    hint.style.background = "#fff3cd";
+    hint.style.color = "#664d03";
+    hint.style.border = "1px solid #ffecb5";
+  }
+
+  function resetPractice() {
+    var editor = byId("codeEditor");
+    var hint = byId("hint");
+    var result = byId("codeResult");
+
+    if (editor) editor.value = "";
+    if (hint) { hint.classList.add("d-none"); hint.style.display = "none"; }
+    if (result) { result.classList.add("d-none"); result.style.display = "none"; }
+  }
+
+  // Capture phase: runs before any older handler, so old code can't conflict
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    if (t.closest("#checkCodeBtn")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      checkCode();
+    } else if (t.closest("#hintBtn")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      showHint();
+    } else if (t.closest("#resetCodeBtn")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      resetPractice();
+    }
+  }, true);
+
+  // Bonus: Ctrl + Enter checks the code, and Tab inserts spaces in the editor
+  var editor = byId("codeEditor");
+  if (editor) {
+    editor.addEventListener("keydown", function (e) {
+      if (e.ctrlKey && e.key === "Enter") {
+        e.preventDefault();
+        checkCode();
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        var start = editor.selectionStart;
+        editor.value = editor.value.slice(0, start) + "    " + editor.value.slice(editor.selectionEnd);
+        editor.selectionStart = editor.selectionEnd = start + 4;
+      }
+    });
+  }
+
+  console.log("Practice fix ready");
 })();
 </script>
 </body>
