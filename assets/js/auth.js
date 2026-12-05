@@ -49,6 +49,36 @@
         document.documentElement.classList.remove('locked');
     }
 
+    // ---------------------------------
+    // LOG OUT (button on the dashboard)
+    // ---------------------------------
+
+    // Any element with data-logout or id="logoutBtn" logs the user out
+    document.addEventListener('click', function (event) {
+        const button = event.target.closest('[data-logout], #logoutBtn');
+        if (!button) return;
+
+        event.preventDefault();
+        signOut();
+        window.location.replace(LOGIN_PAGE);
+    });
+
+    // If the dashboard has no Log Out button yet, add one (top-right corner)
+    function addLogoutButton() {
+        if (document.querySelector('[data-logout], #logoutBtn')) return;
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'logoutBtn';
+        button.textContent = 'Log Out';
+        button.style.cssText =
+            'position:fixed;top:16px;right:16px;z-index:9999;padding:10px 18px;' +
+            'border:0;border-radius:999px;background:#635bdb;color:#fff;' +
+            'font:600 14px "DM Sans",sans-serif;cursor:pointer;' +
+            'box-shadow:0 6px 18px rgba(99,91,219,.35);';
+        document.body.appendChild(button);
+    }
+
     if (protectPage) {
 
         // Hide the page right away so nothing flashes before the check
@@ -63,6 +93,13 @@
         } else {
             signOut(); // clear any leftover fake/old login
             window.location.replace(LOGIN_PAGE);
+        }
+
+        // Add the Log Out button once the page is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', addLogoutButton);
+        } else {
+            addLogoutButton();
         }
 
         // Back/forward button can show an old cached copy (e.g. after logout)
