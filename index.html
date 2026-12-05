@@ -28,10 +28,10 @@
         <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
         <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
         <li class="nav-item"><a class="nav-link" href="#courses">Courses</a></li>
-        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        
         <li class="nav-item"><a class="nav-link" href="pages/dashboard.html">Dashboard</a></li>
-        <li class="nav-item"><a class="btn btn-outline-dark btn-sm" href="pages/login.html">Log In</a></li>
-        <li class="nav-item"><a class="btn btn-brand btn-sm" href="pages/signup.html">Sign Up</a></li>
+        <li class="nav-item" data-guest-only><a class="btn btn-outline-dark btn-sm" href="pages/login.html">Log In</a></li>
+        <li class="nav-item" data-guest-only><a class="btn btn-brand btn-sm" href="pages/signup.html">Sign Up</a></li>
       </ul>
     </div>
   </div>
@@ -276,6 +276,14 @@ start_learning()</pre>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="assets/js/script.js"></script>
+
+<!-- CodeMate scripts (keep this order) -->
+<script src="assets/js/shared/helpers.js"></script>
+<script src="assets/js/shared/data.js"></script>
+<script src="assets/js/shared/progress.js"></script>
+<script src="assets/js/shared/lessons.js"></script>
+<script src="assets/js/shared/course.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/home.js"></script>
 </body>
 </html>
