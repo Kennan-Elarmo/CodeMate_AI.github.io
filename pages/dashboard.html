@@ -296,5 +296,64 @@
 <script src="../assets/js/shared/course.js"></script>
 <script src="../assets/js/dashboard/practice.js"></script>
 <script src="../assets/js/dashboard/dashboard.js"></script>
+
+<!-- AI TUTOR OPEN/CLOSE FIX (keep this LAST, after all other scripts) -->
+<script>
+  (function () {
+    var toggle = document.getElementById("chatToggle");
+    var widget = document.getElementById("chatWidget");
+    var closeBtn = document.getElementById("chatClose");
+
+    if (!toggle || !widget) {
+      console.error("AI tutor: chatToggle or chatWidget not found");
+      return;
+    }
+
+    function openChat() {
+      widget.classList.remove("d-none");
+      widget.style.display = "flex";
+      widget.style.zIndex = "1055";
+      toggle.innerHTML = '<i class="bi bi-x-lg"></i>';
+      var input = document.getElementById("userQuestion");
+      if (input) input.focus();
+    }
+
+    function closeChat() {
+      widget.classList.add("d-none");
+      widget.style.display = "none";
+      toggle.innerHTML = '<i class="bi bi-robot"></i>';
+    }
+
+    function isOpen() {
+      return widget.style.display === "flex";
+    }
+
+    // Start closed
+    closeChat();
+
+    // onclick replaces any older click handler on these buttons,
+    // so the chat can't be opened and closed by two handlers at once
+    toggle.onclick = function (event) {
+      event.preventDefault();
+      if (isOpen()) closeChat(); else openChat();
+    };
+
+    if (closeBtn) {
+      closeBtn.onclick = function (event) {
+        event.preventDefault();
+        closeChat();
+      };
+    }
+
+    document.querySelectorAll("[data-open-chat]").forEach(function (el) {
+      el.onclick = function (event) {
+        event.preventDefault();
+        openChat();
+      };
+    });
+
+    console.log("AI tutor open/close fix ready");
+  })();
+</script>
 </body>
 </html>
