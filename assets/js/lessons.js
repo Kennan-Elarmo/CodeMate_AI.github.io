@@ -1,74 +1,72 @@
-let activeLesson = null;
+(function () {
+  "use strict";
 
-function openLesson(index) {
+  // Backup lesson content, used only if lessons in data.js is missing or empty
+  var FALLBACK = [
+    {
+      title: "Introduction to Programming",
+      description: "Programming means giving a computer step-by-step instructions to solve a problem.",
+      example: 'print("Hello, World!")'
+    },
+    {
+      title: "Variables and Data Types",
+      description: "A variable stores information. Common types are numbers, text (strings) and True/False values.",
+      example: 'name = "Kennan"\nage = 18\nis_student = True'
+    },
+    {
+      title: "Conditional Statements",
+      description: "Conditions let a program make decisions using if, elif and else.",
+      example: 'score = 85\nif score >= 75:\n    print("Passed")\nelse:\n    print("Try again")'
+    },
+    {
+      title: "Loops",
+      description: "Loops repeat instructions so you don't have to write them again and again.",
+      example: 'for i in range(5):\n    print("Count:", i)'
+    },
+    {
+      title: "Functions",
+      description: "A function is a reusable block of code that you can call whenever you need it.",
+      example: 'def greet(name):\n    return "Hello, " + name\n\nprint(greet("Kennan"))'
+    }
+  ];
 
-    const viewer = getElement("lessonViewer");
+  var active = null;
+  var fallbackSaved = { completed: [], xp: 0, streak: 0 };
 
-    if (!viewer) return;
+  function byId(id) {
+    return document.getElementById(id);
+  }
 
-    activeLesson = Number(index);
+  function put(id, value) {
+    var el = byId(id);
+    if (el) el.textContent = (value == null ? "" : value);
+  }
 
-    const lesson = lessons[activeLesson];
+  function getSaved() {
+    var s = (typeof saved !== "undefined" && saved) ? saved : fallbackSaved;
+    if (!Array.isArray(s.completed)) s.completed = [];
+    return s;
+  }
 
-    if (!lesson) return;
+  function getLesson(key) {
+    var src = (typeof lessons !== "undefined" && lessons) ? lessons : null;
+    return (src && src[key]) || FALLBACK[key];
+  }
 
-    setText("lessonTitle", lesson.title);
-    setText("lessonDescription", lesson.description);
-    setText("lessonExample", lesson.example);
-
-    const completed = saved.completed.includes(activeLesson);
-
-    setText("lessonStatus", completed ? "Already completed!" : "");
-
-    const completeBtn = getElement("completeLessonBtn");
-
-    if (completeBtn) {
-        completeBtn.disabled = completed;
-        completeBtn.textContent =
-            completed ? "Lesson Completed ✓" : "Complete Lesson ✓";
+  function openLesson(key) {
+    var viewer = byId("lessonViewer");
+    if (!viewer) {
+      console.error("Lessons: #lessonViewer not found in the HTML");
+      return;
     }
 
-    viewer.classList.remove("d-none");
+    var lesson = getLesson(key);
+    if (!lesson) {
+      console.error("Lessons: no lesson found for", key);
+      return;
+    }
 
-    viewer.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest"
-    });
-}
+    active = Number(key);
 
-document.addEventListener("DOMContentLoaded", function () {
-
-    // Connect lesson buttons
-    document.querySelectorAll(".open-lesson").forEach(function (button) {
-        button.addEventListener("click", function () {
-            openLesson(button.dataset.lesson);
-        });
-    });
-
-    // Close lesson
-    on("closeLesson", "click", function () {
-        getElement("lessonViewer").classList.add("d-none");
-    });
-
-    // Complete lesson
-    on("completeLessonBtn", "click", function () {
-
-        if (activeLesson === null) return;
-
-        if (saved.completed.includes(activeLesson)) return;
-
-        saved.completed.push(activeLesson);
-        saved.xp += 20;
-        saved.streak = Math.max(saved.streak, 1);
-
-        saveProgress();
-        updateProgress();
-
-        setText("lessonStatus", "Congratulations! You earned 20 XP!");
-
-        const completeBtn = getElement("completeLessonBtn");
-        completeBtn.disabled = true;
-        completeBtn.textContent = "Lesson Completed ✓";
-    });
-
-});
+    var s = getSaved();
+    var done = s.completed.indexOf(active) !== -1;
