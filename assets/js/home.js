@@ -1,6 +1,8 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     // ---------- Navigation active link ----------
+
+    // Skip the AI Tutor link (href="#"): "#" is not a valid selector
     const navLinks = document.querySelectorAll(
         '.navbar .nav-link[href^="#"]:not([data-open-chat])'
     );
@@ -36,6 +38,40 @@ document.addEventListener("DOMContentLoaded", function () {
             observer.observe(section);
         });
     }
+
+    // ---------- Dashboard needs an account ----------
+    // Any link to dashboard.html goes to the dashboard only when signed in.
+    // Visitors who are not signed in are sent to the login page first.
+
+    const auth = window.CodeMateAuth; // comes from auth.js
+    const signedIn = Boolean(auth && auth.isSignedIn());
+
+    document.querySelectorAll('a[href*="dashboard.html"]').forEach(function (link) {
+
+        link.addEventListener("click", function (event) {
+
+            if (signedIn) return; // signed in: open the dashboard normally
+
+            event.preventDefault();
+
+            window.location.href = link
+                .getAttribute("href")
+                .replace("dashboard.html", "login.html");
+
+        });
+
+    });
+
+    // Optional: show/hide buttons depending on sign-in status
+    //   data-guest-only -> only visible when NOT signed in (Login, Sign up)
+    //   data-user-only  -> only visible when signed in (Dashboard)
+    document.querySelectorAll("[data-guest-only]").forEach(function (el) {
+        el.classList.toggle("d-none", signedIn);
+    });
+
+    document.querySelectorAll("[data-user-only]").forEach(function (el) {
+        el.classList.toggle("d-none", !signedIn);
+    });
 
     // ---------- Contact form ----------
 
