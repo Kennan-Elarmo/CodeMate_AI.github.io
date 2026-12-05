@@ -149,7 +149,7 @@
               <span class="badge bg-brand">Lesson 01</span>
               <h5>Introduction to Programming</h5>
               <p>Understand basic programming concepts.</p>
-              <button class="btn btn-outline-primary btn-sm open-lesson" data-lesson="0">Start Lesson</button>
+              <button type="button" class="btn btn-outline-primary btn-sm open-lesson" data-lesson="0">Start Lesson</button>
             </div>
           </div>
         </div>
@@ -161,7 +161,7 @@
               <span class="badge bg-brand">Lesson 02</span>
               <h5>Variables and Data Types</h5>
               <p>Learn how to store information.</p>
-              <button class="btn btn-outline-primary btn-sm open-lesson" data-lesson="1">Start Lesson</button>
+              <button type="button" class="btn btn-outline-primary btn-sm open-lesson" data-lesson="1">Start Lesson</button>
             </div>
           </div>
         </div>
@@ -173,7 +173,7 @@
               <span class="badge bg-brand">Lesson 03</span>
               <h5>Conditional Statements</h5>
               <p>Learn how programs make decisions.</p>
-              <button class="btn btn-outline-primary btn-sm open-lesson" data-lesson="2">Start Lesson</button>
+              <button type="button" class="btn btn-outline-primary btn-sm open-lesson" data-lesson="2">Start Lesson</button>
             </div>
           </div>
         </div>
@@ -185,7 +185,7 @@
               <span class="badge bg-brand">Lesson 04</span>
               <h5>Loops</h5>
               <p>Learn how to repeat instructions.</p>
-              <button class="btn btn-outline-primary btn-sm open-lesson" data-lesson="3">Start Lesson</button>
+              <button type="button" class="btn btn-outline-primary btn-sm open-lesson" data-lesson="3">Start Lesson</button>
             </div>
           </div>
         </div>
@@ -197,19 +197,20 @@
               <span class="badge bg-brand">Lesson 05</span>
               <h5>Functions</h5>
               <p>Create reusable blocks of code.</p>
-              <button class="btn btn-outline-primary btn-sm open-lesson" data-lesson="4">Start Lesson</button>
+              <button type="button" class="btn btn-outline-primary btn-sm open-lesson" data-lesson="4">Start Lesson</button>
             </div>
           </div>
         </div>
 
       </div>
 
+      <!-- Old lesson box: kept hidden so older scripts don't error. Lessons now open in a pop-up. -->
       <div id="lessonViewer" class="lesson-viewer mt-4 d-none">
-        <button id="closeLesson" class="btn btn-sm btn-outline-secondary float-end">Close</button>
+        <button id="closeLesson" type="button" class="btn btn-sm btn-outline-secondary float-end">Close</button>
         <h3 id="lessonTitle"></h3>
         <p id="lessonDescription"></p>
         <pre id="lessonExample" class="lesson-example"></pre>
-        <button id="completeLessonBtn" class="btn btn-brand">Complete Lesson ✓</button>
+        <button id="completeLessonBtn" type="button" class="btn btn-brand">Complete Lesson ✓</button>
         <span id="lessonStatus" class="text-success ms-2"></span>
       </div>
     </section>
@@ -297,7 +298,7 @@
 <script src="../assets/js/dashboard/practice.js"></script>
 <script src="../assets/js/dashboard/dashboard.js"></script>
 
-<!-- AI TUTOR OPEN/CLOSE FIX (keep this LAST, after all other scripts) -->
+<!-- AI TUTOR OPEN/CLOSE FIX -->
 <script>
   (function () {
     var toggle = document.getElementById("chatToggle");
@@ -354,6 +355,166 @@
 
     console.log("AI tutor open/close fix ready");
   })();
+</script>
+
+<!-- LESSON POP-UP FIX (keep this LAST, after all other scripts) -->
+<script>
+(function () {
+  var FALLBACK = [
+    { title: "Introduction to Programming",
+      description: "Programming means giving a computer step-by-step instructions to solve a problem.",
+      example: 'print("Hello, World!")' },
+    { title: "Variables and Data Types",
+      description: "A variable stores information. Common types are numbers, text (strings) and True/False values.",
+      example: 'name = "Kennan"\nage = 18\nis_student = True' },
+    { title: "Conditional Statements",
+      description: "Conditions let a program make decisions using if, elif and else.",
+      example: 'score = 85\nif score >= 75:\n    print("Passed")\nelse:\n    print("Try again")' },
+    { title: "Loops",
+      description: "Loops repeat instructions so you don't have to write them again and again.",
+      example: 'for i in range(5):\n    print("Count:", i)' },
+    { title: "Functions",
+      description: "A function is a reusable block of code that you can call whenever you need it.",
+      example: 'def greet(name):\n    return "Hello, " + name\n\nprint(greet("Kennan"))' }
+  ];
+
+  var active = null;
+  var localSaved = { completed: [], xp: 0, streak: 0 };
+
+  function byId(id) { return document.getElementById(id); }
+
+  function getSaved() {
+    var s = (typeof saved !== "undefined" && saved) ? saved : localSaved;
+    if (!Array.isArray(s.completed)) s.completed = [];
+    return s;
+  }
+
+  function getLesson(key) {
+    var src = (typeof lessons !== "undefined" && lessons) ? lessons : null;
+    var l = src && src[key];
+    if (l && l.title) return l;
+    return FALLBACK[key];
+  }
+
+  function buildModal() {
+    if (byId("lessonModal")) return;
+    var wrap = document.createElement("div");
+    wrap.innerHTML =
+      '<div class="modal fade" id="lessonModal" tabindex="-1" aria-hidden="true" style="z-index:1060">' +
+        '<div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">' +
+          '<div class="modal-content">' +
+            '<div class="modal-header">' +
+              '<h5 class="modal-title" id="mTitle"></h5>' +
+              '<button type="button" class="btn-close" data-lesson-close aria-label="Close"></button>' +
+            '</div>' +
+            '<div class="modal-body">' +
+              '<p id="mDesc"></p>' +
+              '<pre id="mExample" class="p-3 rounded" style="background:#20233a;color:#fff;white-space:pre-wrap;"></pre>' +
+            '</div>' +
+            '<div class="modal-footer justify-content-between">' +
+              '<span id="mStatus" class="text-success"></span>' +
+              '<div>' +
+                '<button type="button" class="btn btn-outline-secondary me-2" data-lesson-close>Close</button>' +
+                '<button type="button" class="btn btn-brand" id="mComplete">Complete Lesson ✓</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap.firstChild);
+  }
+
+  function showModal() {
+    var el = byId("lessonModal");
+    if (window.bootstrap && window.bootstrap.Modal) {
+      window.bootstrap.Modal.getOrCreateInstance(el).show();
+    } else {
+      el.classList.add("show");
+      el.style.display = "block";
+      el.removeAttribute("aria-hidden");
+    }
+  }
+
+  function hideModal() {
+    var el = byId("lessonModal");
+    if (!el) return;
+    if (window.bootstrap && window.bootstrap.Modal) {
+      window.bootstrap.Modal.getOrCreateInstance(el).hide();
+    } else {
+      el.classList.remove("show");
+      el.style.display = "none";
+    }
+  }
+
+  function openLesson(key) {
+    console.log("Opening lesson:", key);
+    var lesson = getLesson(Number(key));
+    if (!lesson) { console.error("No lesson found for", key); return; }
+
+    buildModal();
+    active = Number(key);
+
+    var s = getSaved();
+    var done = s.completed.indexOf(active) !== -1;
+
+    byId("mTitle").textContent = lesson.title || "";
+    byId("mDesc").textContent = lesson.description || "";
+    byId("mExample").textContent = lesson.example || "";
+    byId("mStatus").textContent = done ? "Already completed!" : "";
+
+    var btn = byId("mComplete");
+    btn.disabled = done;
+    btn.textContent = done ? "Lesson Completed ✓" : "Complete Lesson ✓";
+
+    showModal();
+  }
+
+  function completeLesson() {
+    if (active === null) return;
+    var s = getSaved();
+    if (s.completed.indexOf(active) !== -1) return;
+
+    s.completed.push(active);
+    s.xp = (s.xp || 0) + 20;
+    s.streak = Math.max(s.streak || 0, 1);
+
+    try { if (typeof saveProgress === "function") saveProgress(); }
+    catch (e) { console.error("saveProgress failed:", e); }
+    try { if (typeof updateProgress === "function") updateProgress(); }
+    catch (e) { console.error("updateProgress failed:", e); }
+
+    byId("mStatus").textContent = "Congratulations! You earned 20 XP!";
+    var btn = byId("mComplete");
+    btn.disabled = true;
+    btn.textContent = "Lesson Completed ✓";
+  }
+
+  // Capture phase: runs before any older handler
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    var openBtn = t.closest(".open-lesson");
+    if (openBtn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openLesson(openBtn.getAttribute("data-lesson"));
+      return;
+    }
+    if (t.closest("[data-lesson-close]")) {
+      e.preventDefault();
+      hideModal();
+      return;
+    }
+    if (t.closest("#mComplete")) {
+      e.preventDefault();
+      completeLesson();
+    }
+  }, true);
+
+  window.openLesson = openLesson;
+  console.log("Lesson pop-up fix ready");
+})();
 </script>
 </body>
 </html>
